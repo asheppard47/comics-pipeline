@@ -6,6 +6,35 @@
 #   ./generate-comic.sh "Two cats at therapist office" "We need to talk about the scratching."
 #   ./generate-comic.sh "Person at coffee shop" "caption text" 1:1 4K
 
+ASPECT_CHOICES=(4:3 1:1 9:16)
+SIZE_CHOICES=(1K 2K 4K)
+DEFAULT_ASPECT="${ASPECT_CHOICES[0]}"
+DEFAULT_SIZE="${SIZE_CHOICES[1]}"
+
+format_choices() {
+    local default="$1" conjunction="$2" choice separator="" remaining
+    shift 2
+    remaining=$#
+    for choice in "$@"; do
+        if [[ "$remaining" -eq 1 && -n "$conjunction" ]]; then
+            separator=", $conjunction "
+        fi
+        printf '%s%s' "$separator" "$choice"
+        [[ "$choice" == "$default" ]] && printf ' (default)'
+        separator=", "
+        remaining=$((remaining - 1))
+    done
+}
+
+valid_choice() {
+    local value="$1" choice
+    shift
+    for choice in "$@"; do
+        [[ "$value" == "$choice" ]] && return 0
+    done
+    return 1
+}
+
 usage() {
     echo "Usage: ./generate-comic.sh [--dry-run] \"concept description\" [\"caption\"] [aspect_ratio] [size]"
     echo ""
@@ -16,8 +45,8 @@ usage() {
     echo "Arguments:"
     echo "  concept description   Scene description (who, where, action) [required]"
     echo "  caption                Caption text to render at bottom [optional]"
-    echo "  aspect_ratio           4:3 (default), 1:1, 9:16 [optional]"
-    echo "  size                   1K, 2K (default), 4K [optional]"
+    echo "  aspect_ratio           $(format_choices "$DEFAULT_ASPECT" "" "${ASPECT_CHOICES[@]}") [optional]"
+    echo "  size                   $(format_choices "$DEFAULT_SIZE" "" "${SIZE_CHOICES[@]}") [optional]"
     echo "  --dry-run              Validate and print the production request without calling provider"
     echo ""
     echo "Environment:"
@@ -51,8 +80,8 @@ esac
 
 CONCEPT="${1:-}"
 CAPTION="${2:-}"
-ASPECT="${3:-4:3}"
-SIZE="${4:-2K}"
+ASPECT="${3:-$DEFAULT_ASPECT}"
+SIZE="${4:-$DEFAULT_SIZE}"
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
 # Write outputs inside the repo (SCRIPT_DIR/../outputs).
 # outputs/prototypes/ is gitignored work-in-progress; finals are tracked.
@@ -70,15 +99,13 @@ if [[ -z "$CONCEPT" ]]; then
     exit 1
 fi
 
-case "$ASPECT" in
-    4:3|1:1|9:16) ;;
-    *) echo "ERROR: unsupported aspect ratio '$ASPECT' (expected 4:3, 1:1, or 9:16)." >&2; exit 1 ;;
-esac
+if ! valid_choice "$ASPECT" "${ASPECT_CHOICES[@]}"; then
+    echo "ERROR: unsupported aspect ratio '$ASPECT' (expected $(format_choices "" or "${ASPECT_CHOICES[@]}"))." >&2; exit 1
+fi
 
-case "$SIZE" in
-    1K|2K|4K) ;;
-    *) echo "ERROR: unsupported image size '$SIZE' (expected 1K, 2K, or 4K)." >&2; exit 1 ;;
-esac
+if ! valid_choice "$SIZE" "${SIZE_CHOICES[@]}"; then
+    echo "ERROR: unsupported image size '$SIZE' (expected $(format_choices "" or "${SIZE_CHOICES[@]}"))." >&2; exit 1
+fi
 
 if [[ ! -f "$SIGNATURE" ]]; then
     echo "ERROR: production signature not found: $SIGNATURE" >&2
