@@ -255,8 +255,7 @@ separately when it is genuinely stale.
 ```
 - **concept**: Scene description (required)
 - **caption**: Caption rendered by the image provider (optional; use `""` to skip it while setting later arguments)
-- **aspect**: 4:3 (default), 1:1, 9:16
-- **size**: 2K (default), 1K, 4K
+- Run `./scripts/generate-comic.sh --help` for supported aspect ratios, sizes and their defaults.
 - **--dry-run**: Validate and print the request without an API call or file write
 - Calls `scripts/chassis/run-image-provider` and `write-literal-file` internally. The New Yorker prompt, signature, and sidecar headings stay here. See [the chassis specification](chassis-spec.md).
 
