@@ -76,8 +76,10 @@ exact prompt and request without calling the provider or writing files.
 | `COMICS_STYLE_REFERENCE` | `references/style/clean-office-linework.jpg` | Style anchor passed to the model |
 | `COMICS_STYLE_PROMPT` | locked prompt in `generate-comic.sh` | Deliberate one-off style override |
 | `COMICS_OUTPUT_DIR` | `outputs/prototypes/<date>` | Output directory override |
-| `COMICS_PROVIDER_WAIT_SECS` | `1900` | Finite wait for one provider call |
-| `COMICS_PROVIDER_GRACE_SECS` | `5` | TERM-to-KILL grace during cleanup |
+| `COMICS_PROVIDER_WAIT_SECS` | See provider help below | Finite wait for one provider call |
+| `COMICS_PROVIDER_GRACE_SECS` | See provider help below | TERM-to-KILL grace during cleanup |
+
+Run `python3 scripts/chassis/run-image-provider --help` for the effective provider timing defaults.
 
 ## Outputs
 
@@ -97,13 +99,7 @@ sidecar is missing or incomplete.
 
 ## Aspect ratios and sizes
 
-| Use | Ratio | Example |
-|---|---|---|
-| Standard panel | 4:3 (default) | `./scripts/generate-comic.sh "concept" "caption"` |
-| Square | 1:1 | `./scripts/generate-comic.sh "concept" "caption" 1:1` |
-| Vertical | 9:16 | `./scripts/generate-comic.sh "concept" "caption" 9:16` |
-
-Image size is the fourth argument (`1K`, `2K` default, `4K`).
+Run `./scripts/generate-comic.sh --help` for the supported aspect ratios and image sizes.
 
 ## Validation
 

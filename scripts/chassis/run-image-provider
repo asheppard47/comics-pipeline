@@ -28,12 +28,12 @@ def usage_parser() -> argparse.ArgumentParser:
     parser.add_argument(
         "--outer-wait-secs",
         default=os.environ.get("COMICS_PROVIDER_WAIT_SECS", "1900"),
-        help="Finite outer wait in seconds.",
+        help="Finite outer wait in seconds (effective default: %(default)s).",
     )
     parser.add_argument(
         "--termination-grace-secs",
         default=os.environ.get("COMICS_PROVIDER_GRACE_SECS", "5"),
-        help="TERM-to-KILL grace in seconds.",
+        help="TERM-to-KILL grace in seconds (effective default: %(default)s).",
     )
     return parser
 
